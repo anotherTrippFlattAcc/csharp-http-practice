@@ -28,17 +28,32 @@ namespace http_practice
             
             _postService = new PostService();
 
+            var posts = await _postService.GetAllAsync();
+            
+            foreach (var post in posts)
+            {
+                await _postService.DeletePostAsync(post.Id);
+            }
+
             var newPost = new PostDto 
-            { 
+            {
                 Title = "New post!", 
                 Content = "New cool post." 
             };
             
-            var response = await _postService.CreatePostAsync(newPost);
-            response.EnsureSuccessStatusCode();
+            var createResponse = await _postService.CreatePostAsync(newPost);
             
-            var posts = await _postService.GetAllAsync();
+            var editedPost = new PostDto 
+            { 
+                Title = "Edited post!", 
+                Content = "Cool post." 
+            };
 
+            var editResponse = await _postService.EditPostAsync(createResponse.Id, editedPost);
+            editResponse.EnsureSuccessStatusCode();
+            
+            posts = await _postService.GetAllAsync();
+            
             foreach (var post in posts)
             {
                 Console.WriteLine($"ID: {post.Id}");
