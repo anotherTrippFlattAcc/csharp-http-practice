@@ -35,11 +35,50 @@ namespace http_practice.Services
             }
         }
 
-        public async Task<HttpResponseMessage> CreatePostAsync(PostDto post)
+        public async Task<PostDto> CreatePostAsync(PostDto post)
         {
             try
             {
-                return await _http.PostAsJsonAsync<PostDto>("/api/posts", post);
+                var response = await _http.PostAsJsonAsync("/api/posts", post);
+                response.EnsureSuccessStatusCode();
+                
+                return await response.Content.ReadFromJsonAsync<PostDto>();
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Error HTTP request: {ex.Message}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error creating post: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<HttpResponseMessage> EditPostAsync(int id, PostDto post)
+        {
+            try
+            {
+                return await _http.PutAsJsonAsync<PostDto>($"/api/posts/{id}", post);
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Error HTTP request: {ex.Message}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error editing post: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<HttpResponseMessage> DeletePostAsync(int id)
+        {
+            try
+            {
+                return await _http.DeleteAsync($"/api/posts/{id}");
             }
             catch (HttpRequestException ex)
             {
